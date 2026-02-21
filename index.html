@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Crypting Exchange — neumorphism</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #262F35;
+      color: #EAEBEB;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+    /* Прелоадер (neumorph dark) */
+    #preloader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #262F35;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #preloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .preloader-content {
+      text-align: center;
+      width: 80%;
+      max-width: 500px;
+      background: #262F35;
+      border-radius: 60px;
+      padding: 3rem 2rem;
+      box-shadow: 20px 20px 40px #1a2126, -20px -20px 40px #323d44;
+    }
+    .preloader-title {
+      font-size: clamp(2.5rem, 10vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 2rem;
+      color: #EAEBEB;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #2d363d;
+      border-radius: 8px;
+      box-shadow: inset 3px 3px 6px #1a2126, inset -3px -3px 6px #323d44;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #C97A39;
+      border-radius: 8px;
+      animation: loadProgress 2s forwards;
+    }
+    @keyframes loadProgress {
+      to { width: 100%; }
+    }
+
+    /* Шапка (neumorph dark) */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      background: #262F35;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 5px 10px #1a2126;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #EAEBEB;
+      background: #262F35;
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      box-shadow: 5px 5px 10px #1a2126, -5px -5px 10px #323d44;
+    }
+    .logo span {
+      color: #C97A39;
+    }
+
+    /* Бургер */
+    .burger {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      z-index: 1002;
+      background: #262F35;
+      padding: 0.7rem;
+      border-radius: 40px;
+      box-shadow: 5px 5px 10px #1a2126, -5px -5px 10px #323d44;
+    }
+    .burger span {
+      width: 28px;
+      height: 2px;
+      background-color: #EAEBEB;
+      transition: 0.3s;
+    }
+    .burger.active span:nth-child(1) {
+      transform: rotate(45deg) translate(7px, 7px);
+    }
+    .burger.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .burger.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(7px, -7px);
+    }
+
+    /* Оверлей */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1001;
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.3s;
+    }
+    .overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Боковое меню (neumorph dark) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -360px;
+      width: 340px;
+      height: 100vh;
+      background: #262F35;
+      z-index: 1002;
+      padding: 6rem 2rem 2rem;
+      transition: right 0.3s;
+      box-shadow: -10px 0 20px #1a2126;
+    }
+    .sidebar.open {
+      right: 0;
+    }
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .sidebar-nav a {
+      display: block;
+      color: #EAEBEB;
+      text-decoration: none;
+      font-size: 2rem;
+      font-weight: 600;
+      background: #262F35;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      box-shadow: 5px 5px 10px #1a2126, -5px -5px 10px #323d44;
+    }
+    .sidebar-nav a:hover {
+      box-shadow: inset 5px 5px 10px #1a2126, inset -5px -5px 10px #323d44;
+    }
+    .sidebar-contacts {
+      margin-top: auto;
+      border-top: 2px solid #2d363d;
+      padding-top: 2rem;
+    }
+    .contact-line {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      background: #262F35;
+      padding: 0.7rem 1.2rem;
+      border-radius: 40px;
+      box-shadow: 3px 3px 6px #1a2126, -3px -3px 6px #323d44;
+    }
+    .contact-line i {
+      color: #C97A39;
+      width: 24px;
+    }
+    .contact-line a {
+      color: #EAEBEB;
+      text-decoration: none;
+    }
+    .sidebar-button {
+      display: block;
+      background: #262F35;
+      border: none;
+      border-radius: 40px;
+      padding: 1rem;
+      text-align: center;
+      color: #EAEBEB;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 5px 5px 10px #1a2126, -5px -5px 10px #323d44;
+    }
+    .sidebar-button:hover {
+      box-shadow: inset 5px 5px 10px #1a2126, inset -5px -5px 10px #323d44;
+    }
+
+    /* Параллакс слои (адаптированы под тёмный neumorph) */
+    .parallax-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .parallax-layer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+    .layer-1 {
+      background: radial-gradient(circle at 20% 30%, rgba(201, 122, 57, 0.15) 0%, transparent 40%);
+    }
+    .layer-2 {
+      background: repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(201, 122, 57, 0.05) 30px, rgba(201, 122, 57, 0.05) 60px);
+    }
+    .layer-3 {
+      background: radial-gradient(circle at 80% 70%, rgba(201, 122, 57, 0.1) 0%, transparent 30%);
+    }
+    .floating-shape {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: rgba(201, 122, 57, 0.03);
+      top: 20%;
+      left: -10%;
+      box-shadow: 20px 20px 40px #1a2126, -20px -20px 40px #323d44;
+    }
+    .floating-shape2 {
+      width: 500px;
+      height: 500px;
+      bottom: -20%;
+      right: -10%;
+      top: auto;
+      left: auto;
+    }
+
+    /* Hero (neumorph dark) */
+    .hero-fixed {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 1;
+      padding: 2rem;
+      color: #EAEBEB;
+      background-color: transparent;
+      pointer-events: none;
+    }
+    .hero-fixed h1 {
+      font-size: clamp(3rem,15vw,8rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      color: #EAEBEB;
+      text-shadow: 5px 5px 10px #1a2126, -5px -5px 10px #323d44;
+      background: rgba(38,47,53,0.5);
+      padding: 0.2rem 2rem;
+      border-radius: 80px;
+    }
+    .hero-fixed p {
+      font-size: clamp(1.2rem,5vw,2rem);
+      font-weight: 300;
+      max-width: 800px;
+      background: #262F35;
+      padding: 0.8rem 2rem;
+      border-radius: 60px;
+      box-shadow: 5px 5px 10px #1a2126, -5px -5px 10px #323d44;
+    }
+    .hero-fixed .accent {
+      color: #C97A39;
+      font-weight: 600;
+    }
+
+    /* Секции (обычный поток) */
+    .sections-stack {
+      position: relative;
+      z-index: 10;
+    }
+    .section {
+      padding: 6rem 2rem;
+      background: #262F35;
+      border-bottom: 1px solid #2d363d;
+      color: #EAEBEB;
+    }
+    .section-content {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .section-label {
+      display: inline-block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #C97A39;
+      margin-bottom: 1rem;
+      background: #262F35;
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      box-shadow: 3px 3px 6px #1a2126, -3px -3px 6px #323d44;
+    }
+    .section-title {
+      font-size: clamp(2.5rem,8vw,5.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      color: #EAEBEB;
+    }
+    .section-title span {
+      color: #C97A39;
+      display: block;
+      font-size: 0.5em;
+      font-weight: 400;
+      margin-top: 0.2rem;
+      opacity: 0.9;
+    }
+    .section-desc {
+      font-size: clamp(1.2rem,4vw,1.8rem);
+      font-weight: 300;
+      max-width: 800px;
+      margin-bottom: 2rem;
+      background: #262F35;
+      padding: 1rem 2rem;
+      border-radius: 48px;
+      box-shadow: inset 3px 3px 6px #1a2126, inset -3px -3px 6px #323d44;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+    .feature-item {
+      background: #262F35;
+      border-radius: 32px;
+      padding: 2rem 1.5rem;
+      box-shadow: 8px 8px 16px #1a2126, -8px -8px 16px #323d44;
+    }
+    .feature-item h3 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      color: #C97A39;
+    }
+    .feature-item p {
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+    .mechanics-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .stats-row {
+      display: flex;
+      gap: 3rem;
+      flex-wrap: wrap;
+      margin: 2rem 0;
+    }
+    .stat-item {
+      background: #262F35;
+      border-radius: 32px;
+      padding: 1.5rem 2rem;
+      box-shadow: 8px 8px 16px #1a2126, -8px -8px 16px #323d44;
+    }
+    .stat-number {
+      font-size: clamp(3rem,8vw,5rem);
+      font-weight: 800;
+      color: #C97A39;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 1.2rem;
+      opacity: 0.8;
+    }
+    .cta-button {
+      display: inline-block;
+      padding: 1rem 2.5rem;
+      background: #262F35;
+      border-radius: 60px;
+      color: #EAEBEB;
+      font-weight: 600;
+      font-size: 1.2rem;
+      text-decoration: none;
+      box-shadow: 5px 5px 10px #1a2126, -5px -5px 10px #323d44;
+      margin-top: 2rem;
+    }
+    .cta-button:hover {
+      box-shadow: inset 5px 5px 10px #1a2126, inset -5px -5px 10px #323d44;
+    }
+    .contact-row {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: #262F35;
+      border-radius: 40px;
+      padding: 0.8rem 1.5rem;
+      box-shadow: 3px 3px 6px #1a2126, -3px -3px 6px #323d44;
+    }
+    .contact-item i {
+      color: #C97A39;
+      font-size: 1.5rem;
+      width: 2rem;
+    }
+    .footer {
+      background: #262F35;
+      padding: 2rem;
+      text-align: center;
+      border-top: 1px solid #2d363d;
+      color: #EAEBEB;
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .mechanics-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-row {
+        flex-direction: column;
+      }
+      .section {
+        padding: 4rem 1.5rem;
+      }
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 80px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Прелоадер -->
+  <div id="preloader">
+    <div class="preloader-content">
+      <div class="preloader-title">Crypting Exchange</div>
+      <div class="progress-bar">
+        <div class="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Параллакс контейнер -->
+  <div class="parallax-container">
+    <div class="parallax-layer layer-1" id="parallax1"></div>
+    <div class="parallax-layer layer-2" id="parallax2"></div>
+    <div class="parallax-layer layer-3" id="parallax3"></div>
+    <div class="floating-shape" id="shape1"></div>
+    <div class="floating-shape floating-shape2" id="shape2"></div>
+  </div>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="logo">Crypting <span>Exchange</span></div>
+    <div class="burger" id="burger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </header>
+
+  <!-- Оверлей -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Боковое меню -->
+  <div class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+      <a href="#about" onclick="closeMenu()">О нас</a>
+      <a href="#how" onclick="closeMenu()">Как работает</a>
+      <a href="#stats" onclick="closeMenu()">Факты</a>
+      <a href="#contact" onclick="closeMenu()">Контакты</a>
+    </nav>
+    <div class="sidebar-contacts">
+      <div class="contact-line">
+        <i class="fab fa-telegram"></i>
+        <a href="https://t.me/Crypting_Exchange_bot" target="_blank" rel="noopener">@Crypting_Exchange_bot</a>
+      </div>
+      <div class="contact-line">
+        <i class="fas fa-paper-plane"></i>
+        <a href="https://t.me/Crypting_Exch" target="_blank" rel="noopener">@Crypting_Exch</a>
+      </div>
+      <div class="contact-line">
+        <i class="fas fa-user"></i>
+        <a href="https://t.me/usdadddy" target="_blank" rel="noopener">@usdadddy</a>
+      </div>
+      <a href="https://t.me/Crypting_Exchange_bot" class="sidebar-button" target="_blank" rel="noopener">Перейти в бота</a>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero-fixed">
+    <h1>Crypting Exchange</h1>
+    <p>Обмен <span class="accent">USDT</span> на фиат и обратно<br>с человеческим лицом</p>
+  </div>
+
+  <!-- Секции (обновлённое содержание) -->
+  <div class="sections-stack">
+    <section class="section" id="about">
+      <div class="section-content">
+        <div class="section-label">01 — Философия</div>
+        <h2 class="section-title">Ничего лишнего.<br><span>Только обмен.</span></h2>
+        <p class="section-desc">Работаем через Bybit и другие биржи. Вы получаете ссылку на ордер, создаёте сделку — бот автоматически формирует заявку. Без верификаций и скрытых комиссий. Объёмы от 10 000+ USDT.</p>
+        <div class="features-grid">
+          <div class="feature-item"><h3>Биржевые ордера</h3><p>Поддерживаем Bybit, Binance, OKX. Ссылка на сделку — и бот берёт всё на себя.</p></div>
+          <div class="feature-item"><h3>Крупные суммы</h3><p>Сделки от 10 000 USDT и выше. Фиксируем курс под ваш объём.</p></div>
+          <div class="feature-item"><h3>Мгновенно</h3><p>Отправляете ссылку — бот создаёт заявку за секунды. Никаких задержек.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="section-content">
+        <div class="section-label">02 — Механика</div>
+        <h2 class="section-title">Три шага<br><span>к фиату</span></h2>
+        <div class="features-grid mechanics-grid">
+          <div class="feature-item"><h3>1. Ордер</h3><p>На бирже (Bybit / Binance / OKX) создаёте сделку и копируете ссылку на ордер.</p></div>
+          <div class="feature-item"><h3>2. Ссылка боту</h3><p>Вставляете ссылку в нашего бота — он мгновенно формирует заявку под ваш объём.</p></div>
+          <div class="feature-item"><h3>3. Получение</h3><p>Бот сопровождает сделку, фиксирует курс. Деньги приходят на карту или наличными.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stats">
+      <div class="section-content">
+        <div class="section-label">03 — Сухие цифры</div>
+        <h2 class="section-title">Без воды<br><span>только факты</span></h2>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-number">10 000+</div><div class="stat-label">минимальный объём сделки</div></div>
+          <div class="stat-item"><div class="stat-number">0%</div><div class="stat-label">комиссия за ввод/вывод</div></div>
+          <div class="stat-item"><div class="stat-number">24/7</div><div class="stat-label">поддержка в чате</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="section-content">
+        <div class="section-label">04 — Связь</div>
+        <h2 class="section-title">Всегда на связи<br><span>пишите</span></h2>
+        <p class="section-desc">Напишите нам — и через минуту у вас будет готовая заявка на сделку от 10 000+.</p>
+        <a href="https://t.me/Crypting_Exchange_bot" class="cta-button" target="_blank" rel="noopener"><i class="fab fa-telegram" style="margin-right: 0.5rem;"></i> Перейти в бота</a>
+        <div class="contact-row">
+          <div class="contact-item"><i class="far fa-envelope"></i> support@crypting.exchange</div>
+          <div class="contact-item"><i class="fab fa-telegram"></i> @Crypting_Exch</div>
+          <div class="contact-item"><i class="fas fa-user"></i> @usdadddy</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <p>© 2025 Crypting Exchange — серьёзный подход к обмену</p>
+    <p style="margin-top: 0.5rem;">USDT (TRC20, ERC20, BEP20) ↔ RUB, USD, EUR</p>
+  </footer>
+
+  <script>
+    // Прелоадер
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('preloader').classList.add('hidden');
+      }, 2000);
+    });
+
+    // Меню
+    const burger = document.getElementById('burger');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+
+    function openMenu() { sidebar.classList.add('open'); overlay.classList.add('active'); burger.classList.add('active'); }
+    function closeMenu() { sidebar.classList.remove('open'); overlay.classList.remove('active'); burger.classList.remove('active'); }
+
+    burger.addEventListener('click', (e) => { e.stopPropagation(); sidebar.classList.contains('open') ? closeMenu() : openMenu(); });
+    overlay.addEventListener('click', closeMenu);
+    document.querySelectorAll('.sidebar-nav a').forEach(link => link.addEventListener('click', closeMenu));
+
+    // Параллакс элементы
+    const parallax1 = document.getElementById('parallax1');
+    const parallax2 = document.getElementById('parallax2');
+    const parallax3 = document.getElementById('parallax3');
+    const shape1 = document.getElementById('shape1');
+    const shape2 = document.getElementById('shape2');
+
+    // Анимации при скролле
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+      if (parallax1) parallax1.style.transform = `translateY(${scrollY * 0.1}px)`;
+      if (parallax2) parallax2.style.transform = `translateY(${scrollY * 0.2}px)`;
+      if (parallax3) parallax3.style.transform = `translateY(${scrollY * 0.3}px)`;
+      if (shape1) shape1.style.transform = `translateY(${scrollY * 0.15}px) translateX(${scrollY * 0.05}px)`;
+      if (shape2) shape2.style.transform = `translateY(${scrollY * -0.1}px) translateX(${scrollY * -0.03}px)`;
+
+      const hero = document.querySelector('.hero-fixed');
+      const maxScroll = document.querySelector('.sections-stack').offsetHeight;
+      let opacity = 1 - (scrollY / maxScroll) * 1.2;
+      if (opacity < 0.2) opacity = 0.2;
+      hero.style.opacity = opacity;
+    });
+
+    // Гироскопический параллакс
+    if (window.DeviceOrientationEvent) {
+      window.addEventListener('deviceorientation', (event) => {
+        let beta = event.beta; if (beta > 30) beta = 30; if (beta < -30) beta = -30;
+        let gamma = event.gamma; if (gamma > 30) gamma = 30; if (gamma < -30) gamma = -30;
+        const moveX = gamma * 1.5;
+        const moveY = beta * 1.2;
+        if (parallax1) parallax1.style.transform = `translate(${moveX * 0.2}px, ${moveY * 0.2}px) translateY(${window.scrollY * 0.1}px)`;
+        if (parallax2) parallax2.style.transform = `translate(${moveX * 0.4}px, ${moveY * 0.3}px) translateY(${window.scrollY * 0.2}px)`;
+        if (parallax3) parallax3.style.transform = `translate(${moveX * 0.6}px, ${moveY * 0.4}px) translateY(${window.scrollY * 0.3}px)`;
+        if (shape1) shape1.style.transform = `translate(${moveX * 0.8}px, ${moveY * 0.6}px) translateY(${window.scrollY * 0.15}px) translateX(${window.scrollY * 0.05}px)`;
+        if (shape2) shape2.style.transform = `translate(${moveX * -0.5}px, ${moveY * -0.3}px) translateY(${window.scrollY * -0.1}px) translateX(${window.scrollY * -0.03}px)`;
+      });
+    }
+
+    // Коррекция якорей
+    if (window.location.hash) {
+      setTimeout(() => {
+        const id = window.location.hash.substring(1);
+        const element = document.getElementById(id);
+        if (element) window.scrollTo({ top: element.offsetTop - 80, behavior: 'smooth' });
+      }, 500);
+    }
+  </script>
+</body>
+</html>
